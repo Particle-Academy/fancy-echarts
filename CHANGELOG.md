@@ -27,6 +27,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Docs:** removed the leftover documentation for the diagram components that 4.0 removed. The README's "Diagrams" section and its docs-table row are gone, the Inertia section no longer lists diagram presets for SSR or schema mode, and `docs/Diagram.md` is deleted. For node-edge graphs use `@particle-academy/fancy-flow`, as the 4.0 note at the top of the README says. Docs only; nothing to do.
 
+### Security
+
+- Dev dependencies: lockfile-only updates clear all 11 npm audit advisories, including critical cross-spawn (via eslint, now 7.1.2; Dependabot alert #65). Development tooling only; the published package is unchanged. No consumer action.
+
 ## [6.3.0] - 2026-11-11
 
 ### Added
