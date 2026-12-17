@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- Patch the Vite development dependency tree for GHSA-p4f5-76q4-ffq7; dev-server only; the published package is unchanged.
+
 - Dev dependencies: lockfile-only updates clear all 11 npm audit advisories, including critical cross-spawn (via eslint, now 7.1.2; Dependabot alert #65), and the demo app's react-router advisories (Dependabot #56-#61). Development tooling only; the published package is unchanged. No consumer action.
 
 ## [6.3.0] - 2026-11-11
