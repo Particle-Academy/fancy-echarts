@@ -28,7 +28,7 @@ import { EChart } from "@particle-academy/fancy-echarts";
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `option` | `EChartsOption` | **required** | Full ECharts option object |
-| `theme` | `string \| object` | `undefined` | Theme name or object. Auto-detects dark mode when omitted |
+| `theme` | `string \| object` | `undefined` | Theme name or object. When omitted: follows the kit's `--fancy-*` tokens and dark mode. See [Themes](themes.md#kit-tokens) |
 | `renderer` | `"canvas" \| "svg"` | `"canvas"` | Rendering engine |
 | `notMerge` | `boolean` | `false` | Replace option instead of merging |
 | `lazyUpdate` | `boolean` | `false` | Delay chart update |

@@ -42,7 +42,7 @@ function WithGL({ children, style, className }: { children: React.ReactNode; sty
   if (!ready) {
     return (
       <div style={{ ...DEFAULT_STYLE, ...style, display: "flex", alignItems: "center", justifyContent: "center" }} className={className}>
-        <span style={{ color: "#9ca3af", fontSize: 14 }}>Loading 3D engine...</span>
+        <span style={{ color: "var(--fancy-p-neutral-400,#9ca3af)", fontSize: 14 }}>Loading 3D engine...</span>
       </div>
     );
   }

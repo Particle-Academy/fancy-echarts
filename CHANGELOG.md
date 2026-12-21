@@ -11,7 +11,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [6.4.0] - 2026-12-21
+
+### Added
+
+- **A chart with no `theme` follows the kit's `--fancy-*` tokens.** Text, axes, split lines, tooltip and series colours 1 to 5 are read from the tokens in scope at the chart and repainted in place when a theme pack, a token or the page's light/dark switch changes. Applies to `EChart`, `EChart3D`, `EChartGraphic`, the series shorthands and `useECharts`. The token list is in `docs/themes.md`.
+  - **With no token set, nothing changes:** the resolved ECharts option is identical to 6.3.0, light and dark, and a test compares the two.
+  - **If your app already sets `--fancy-text`, `--fancy-border`, `--fancy-surface` or the like, charts without a `theme` will now pick them up.** That is the point of the change; pass `theme="default"` (or any theme) to a chart that should stay as it was.
+  - While a token is set, dark is read from the page (`.dark` or `data-theme`) before the system preference, as the rest of the kit does.
+  - Named and object themes, and `capture()`, are untouched.
+
 ### Changed
+
+- The "Loading 3D engine..." text reads `--fancy-p-neutral-400`, with its old grey as the fallback.
 
 - CI: re-pin org third-party allowlist to 0d0ec2d (renewed freshness overrides). No consumer action.
 
@@ -25,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Changing `theme` or `renderer` no longer blanks a chart whose `option` is memoised.** Both replace the ECharts instance, and the new one was only given the option, loading state and `onEvents` handlers if those props changed in the same render. Nothing to do.
 - **Docs:** removed the leftover documentation for the diagram components that 4.0 removed. The README's "Diagrams" section and its docs-table row are gone, the Inertia section no longer lists diagram presets for SSR or schema mode, and `docs/Diagram.md` is deleted. For node-edge graphs use `@particle-academy/fancy-flow`, as the 4.0 note at the top of the README says. Docs only; nothing to do.
 
 ### Security

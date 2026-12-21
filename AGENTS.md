@@ -66,6 +66,10 @@ registerAll();
   custom integrations.
 - Dark mode is automatic when `theme` is omitted (follows
   `prefers-color-scheme`).
+- With `theme` omitted, the chart also reads the kit's `--fancy-*` tokens (text,
+  border, surface, and the `--fancy-p-*-500` steps for series 1 to 5) and
+  repaints when they change. Pass `theme="default"` to opt out. See
+  `docs/themes.md`.
 - **Inertia:** `<FancyAppRoot withECharts>` from `@particle-academy/fancy-inertia`
   calls `registerAll()` and `registerBuiltinThemes()` on the client.
 

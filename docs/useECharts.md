@@ -20,7 +20,7 @@ function useECharts(options: UseEChartsOptions): UseEChartsReturn
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `option` | `EChartsOption` | **required** | ECharts option object |
-| `theme` | `string \| object` | `undefined` | Theme name or object. When omitted, auto-detects dark mode |
+| `theme` | `string \| object` | `undefined` | Theme name or object. When omitted: follows the kit's `--fancy-*` tokens and dark mode. See [Themes](themes.md#kit-tokens) |
 | `renderer` | `"canvas" \| "svg"` | `"canvas"` | Rendering engine |
 | `notMerge` | `boolean` | `false` | Replace option instead of merging |
 | `lazyUpdate` | `boolean` | `false` | Delay chart update |
@@ -40,7 +40,7 @@ function useECharts(options: UseEChartsOptions): UseEChartsReturn
 ## Behavior
 
 - **Dark mode auto-detection:** When `theme` is omitted, the hook listens to `prefers-color-scheme: dark` and applies ECharts' built-in `"dark"` theme reactively. In auto-dark mode, `backgroundColor` is set to `"transparent"` so the chart blends with the page background.
-- **Re-initialization:** The chart instance is disposed and re-created when `theme` or `renderer` changes.
+- **Re-initialization:** The chart instance is disposed and re-created when `theme` or `renderer` changes. A `--fancy-*` token change repaints the same instance instead.
 - **StrictMode safe:** Handles React 18 StrictMode double-mount by disposing any existing instance on the same DOM element.
 - **Event cleanup:** Event listeners are bound/unbound cleanly via `useEffect` cleanup.
 - **Resize:** Uses `useResizeObserver` internally to call `chart.resize()` on container size changes.

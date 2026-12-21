@@ -118,11 +118,43 @@ When `theme` is omitted, `useECharts` auto-detects the system `prefers-color-sch
 <EChart option={option} />
 ```
 
-To opt out, pass any explicit theme (including `undefined` as a string or object):
+To opt out, pass any explicit theme. `"default"` is ECharts' own light look:
 
 ```tsx
-<EChart option={option} theme="" />
+<EChart option={option} theme="default" />
 ```
+
+### Kit tokens
+
+When `theme` is omitted, the chart also reads the kit's `--fancy-*` tokens from
+its own element, so a theme pack that restyles the page restyles the chart. Only
+a token you have set has any effect. With none set, the chart is exactly what
+ECharts draws.
+
+| Token (`-dark` on a dark page) | Paints |
+|--------------------------------|--------|
+| `--fancy-text` | Title, tooltip text |
+| `--fancy-text-soft` | Legend, visual map, default text |
+| `--fancy-text-muted` | Axis labels and names, subtitle |
+| `--fancy-border-strong` | Axis lines and ticks |
+| `--fancy-border` | Split lines, tooltip border |
+| `--fancy-surface` | Tooltip background |
+| `--fancy-p-accent-500`, `-info-500`, `-success-500`, `-warning-500`, `-danger-500` | Series colours 1 to 5, in that order |
+
+A position whose token is unset keeps ECharts' own palette colour, and so do
+series 6 to 9. A colour set in `option` always wins.
+
+Dark is read the way the kit's components read it: a `.dark` class or
+`data-theme="dark"` above the chart, then any other `data-theme` as light, then
+the system preference. That applies only while a token is set. With none, the
+system preference alone decides, as above.
+
+The chart repaints in place (same instance, same events) when a `class`, `style`,
+`data-theme` or `data-fancy-theme` attribute changes on it or an ancestor, or
+when a stylesheet is added to `<head>`, edited there or finishes loading. Rules
+changed through the CSSOM (`sheet.insertRule`) are not seen.
+
+A chart with an explicit `theme`, and every `capture()`, ignores the tokens.
 
 ## Custom Theme Example
 

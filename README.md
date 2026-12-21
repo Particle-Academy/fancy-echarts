@@ -319,7 +319,7 @@ Accepts any ECharts option object. Full power of ECharts with React lifecycle ma
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `option` | `EChartsOption` | — | ECharts option object |
-| `theme` | `string \| object` | auto | Theme name or object. Auto-detects dark mode if omitted |
+| `theme` | `string \| object` | auto | Theme name or object. If omitted, follows the kit's `--fancy-*` tokens and dark mode |
 | `renderer` | `"canvas" \| "svg"` | `"canvas"` | Rendering engine |
 | `notMerge` | `boolean` | `false` | Replace option instead of merging |
 | `lazyUpdate` | `boolean` | `false` | Delay chart update |
@@ -398,6 +398,8 @@ function CustomChart() {
 ## Dark Mode
 
 Dark mode is automatic. When no `theme` prop is provided, the component detects `prefers-color-scheme: dark` and applies ECharts' built-in dark theme with a transparent background (so charts blend with your page's dark background). The theme updates reactively when the user toggles their system preference.
+
+With no `theme`, the chart also takes its text, axis, split-line, tooltip and series colours from the kit's `--fancy-*` tokens, so a theme pack reaches it. With no token set, nothing changes. See [Themes](docs/themes.md#kit-tokens).
 
 To override, pass a specific `theme` prop:
 

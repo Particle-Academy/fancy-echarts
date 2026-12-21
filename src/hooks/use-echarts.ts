@@ -21,6 +21,7 @@ import {
   unregisteredTypesError,
   type EChartCaptureOptions,
 } from "../utils/capture";
+import { readKitTheme, watchKitTheme, type KitTheme } from "../utils/kit-theme";
 import type { EChartHandle } from "../types";
 
 export interface UseEChartsOptions {
@@ -85,7 +86,7 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
 
   const isDark = useDarkMode();
   // Auto-detect theme: use explicit theme if provided, otherwise "dark" or undefined
-  const autoDark = theme === undefined && isDark;
+  const auto = theme === undefined;
   const resolvedTheme = theme !== undefined ? theme : isDark ? "dark" : undefined;
 
   const chartRef = useRef<HTMLDivElement | null>(null);
@@ -94,6 +95,10 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
   // What a capture renders. Not the instance's getOption(): the live theme's
   // colours are merged into that.
   const optionRef = useRef(option);
+  // The kit's `--fancy-*` tokens the live chart is painted with. Null when the
+  // host sets none (or passed a `theme`), which is ECharts' own look untouched.
+  const kitRef = useRef<KitTheme | null>(null);
+  const [kitDark, setKitDark] = useState<boolean | null>(null);
 
   // Report a render failure instead of throwing it. An error thrown from an
   // effect with no boundary above it makes React unmount the whole root, so a
@@ -117,9 +122,12 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
       existing.dispose();
     }
 
+    const kit = auto ? readKitTheme(chartRef.current, isDark) : null;
+    kitRef.current = kit;
+
     let chart: ECharts;
     try {
-      chart = init(chartRef.current, resolvedTheme, { renderer });
+      chart = init(chartRef.current, kit ? kit.theme : resolvedTheme, { renderer });
     } catch (err) {
       report(chartInitError(renderer, err));
       return;
@@ -134,6 +142,20 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
     };
   }, [resolvedTheme, renderer]);
 
+  // Repaint in place when the tokens in scope change: a theme pack applied, the
+  // page's light/dark switch, a token edited. The instance and its events stay.
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!auto || !el) return;
+    return watchKitTheme(el, () => {
+      const next = readKitTheme(el, isDark);
+      if (next?.signature === kitRef.current?.signature) return;
+      kitRef.current = next;
+      instanceRef.current?.setTheme(next ? next.theme : isDark ? "dark" : "default");
+      setKitDark(next ? next.dark : null);
+    });
+  }, [auto, isDark]);
+
   // Set option
   useEffect(() => {
     optionRef.current = option;
@@ -141,6 +163,7 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
     if (!chart || !option) return;
     // When using auto-detected dark theme, force transparent background
     // so charts blend with the page's own dark background
+    const autoDark = auto && (kitRef.current ? kitRef.current.dark : isDark);
     const finalOption = autoDark
       ? { backgroundColor: "transparent", ...option }
       : option;
@@ -156,7 +179,8 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
     } else {
       clearReport();
     }
-  }, [option, notMerge, lazyUpdate, autoDark, report, clearReport]);
+    // `resolvedTheme` and `renderer` replace the instance, and the new one has no option yet.
+  }, [option, notMerge, lazyUpdate, auto, kitDark, resolvedTheme, renderer, report, clearReport]);
 
   // Loading state
   useEffect(() => {
@@ -167,7 +191,7 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
     } else {
       chart.hideLoading();
     }
-  }, [showLoading, loadingOption]);
+  }, [showLoading, loadingOption, resolvedTheme, renderer]);
 
   // Event binding
   useEffect(() => {
@@ -184,7 +208,7 @@ export function useECharts(options: UseEChartsOptions): UseEChartsReturn {
         chart.off(event, handler);
       }
     };
-  }, [onEvents]);
+  }, [onEvents, resolvedTheme, renderer]);
 
   // Auto-resize
   useResizeObserver(chartRef, () => {
